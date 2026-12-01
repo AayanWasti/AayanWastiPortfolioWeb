@@ -1,0 +1,184 @@
+/* A registered angle lets the highlight glide continuously, rather than jump. */
+@property --observatory-edge-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Card appearance ONLY. Keep the original scene, sizing, transforms,
+   caption, orbital path, controls and carousel physics untouched. */
+.orbit-card.orbit-editorial {
+  --card-glow: #8899b8;
+  --card-shadow: 0 10px 26px #17202b20, 0 2px 5px #17202b12;
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background-image: none;
+  box-shadow: var(--card-shadow), 0 0 0 1px transparent,
+    0 0 12px transparent, 0 0 32px transparent;
+  transition: box-shadow 620ms cubic-bezier(.22,1,.36,1);
+  text-align: left;
+}
+.orbit-editorial .editorial-image {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.orbit-editorial .editorial-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+  transform: none;
+  transition: none;
+}
+.orbit-editorial .editorial-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 45%, #080d1820 62%, #080d18b8 85%, #080d18e6 100%);
+}
+.orbit-editorial .editorial-title {
+  position: absolute;
+  z-index: 2;
+  bottom: 7%;
+  left: 6%;
+  right: 14%;
+  font-family: 'DM Sans', Inter, Arial, sans-serif;
+  font-size: clamp(16px, 3.2cqw, 27px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  color: white;
+  text-shadow: 0 1px 8px #0005;
+  pointer-events: none;
+}
+.orbit-editorial .editorial-arrow {
+  position: absolute;
+  right: 6%; bottom: 7%; z-index: 2;
+  font: 20px/1 Arial,sans-serif;
+  color: #fff;
+  opacity: 0;
+  transform: translate(-3px,3px);
+  transition: opacity 480ms cubic-bezier(.22,1,.36,1), transform 480ms cubic-bezier(.22,1,.36,1);
+  pointer-events: none;
+}
+.orbit-editorial:focus-visible .editorial-arrow { opacity: 1; transform: none; }
+@media (hover:hover) and (pointer:fine) {
+  .orbit-card.orbit-editorial:hover,
+  :root[data-theme="dark"] .orbit-card.orbit-editorial:hover {
+    box-shadow: var(--card-shadow), 0 0 0 1px color-mix(in srgb, var(--card-glow) 55%, transparent),
+      0 0 12px color-mix(in srgb, var(--card-glow) 32%, transparent),
+      0 0 32px color-mix(in srgb, var(--card-glow) 18%, transparent);
+  }
+  .orbit-card.orbit-editorial:hover::after { opacity: 1; }
+  .orbit-card.orbit-editorial:hover::before {
+    opacity: 1;
+    animation-play-state: running;
+  }
+  .orbit-editorial[tabindex="0"]:hover .editorial-arrow { opacity: 1; transform: none; }
+}
+:root[data-theme="dark"] .orbit-card.orbit-editorial {
+  --card-shadow: 0 14px 30px #0007, 0 2px 5px #0004;
+  box-shadow: var(--card-shadow), 0 0 0 1px transparent,
+    0 0 12px transparent, 0 0 32px transparent;
+}
+@media(max-width:600px) {
+  .orbit-card.orbit-editorial { border-radius: 9px; }
+  .orbit-editorial .editorial-title { font-size: clamp(15px, 4.4cqw, 22px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .orbit-card.orbit-editorial, .orbit-editorial::after, .orbit-editorial .editorial-arrow { transition: none; }
+}
+
+/* Project-specific glow, matched to the existing accent palette. */
+.orbit-editorial[data-project="placd"] { --card-glow: #558c72; }
+.orbit-editorial[data-project="health"] { --card-glow: #398ac3; }
+.orbit-editorial[data-project="career"] { --card-glow: #6675b6; }
+.orbit-editorial[data-project="care"] { --card-glow: #388f95; }
+.orbit-editorial[data-project="datum"] { --card-glow: #b88b50; }
+/* Inset ring sits above artwork, so a dark image cannot hide it. */
+.orbit-card.orbit-editorial::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--card-glow) 62%, transparent),
+    inset 0 0 7px color-mix(in srgb, var(--card-glow) 14%, transparent);
+  transition: opacity 520ms cubic-bezier(.22,1,.36,1);
+}
+.orbit-card.orbit-editorial:focus-visible,
+:root[data-theme="dark"] .orbit-card.orbit-editorial:focus-visible {
+  outline: 2px solid var(--card-glow);
+  outline-offset: 4px;
+  box-shadow: var(--card-shadow), 0 0 20px color-mix(in srgb, var(--card-glow) 60%, transparent);
+}
+.orbit-card.orbit-editorial:focus-visible::after { opacity: 1; }
+/* A luminous comet travels along the perimeter while hovered.
+   Pausing instead of resetting on exit lets the light fade in place. */
+@keyframes observatory-edge-orbit {
+  from { --observatory-edge-angle: 0deg; }
+  to { --observatory-edge-angle: 360deg; }
+}
+.orbit-card.orbit-editorial::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  padding: 3px;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(from var(--observatory-edge-angle),
+    transparent 0deg 180deg,
+    color-mix(in srgb, var(--card-glow) 12%, transparent) 220deg,
+    color-mix(in srgb, var(--card-glow) 70%, transparent) 270deg,
+    var(--card-glow) 305deg,
+    color-mix(in srgb, var(--card-glow) 35%, white) 326deg,
+    #fff 337deg 345deg,
+    var(--card-glow) 350deg,
+    transparent 360deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 3px var(--card-glow));
+  animation: observatory-edge-orbit 2.8s linear infinite paused;
+  transition: opacity 360ms cubic-bezier(.22,1,.36,1);
+}
+.orbit-card.orbit-editorial:focus-visible::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+/* Slightly brighter light emission at night, without changing card artwork. */
+:root[data-theme="dark"] .orbit-editorial[data-project="placd"] { --card-glow: #78c7a2; }
+:root[data-theme="dark"] .orbit-editorial[data-project="health"] { --card-glow: #6ab9f1; }
+:root[data-theme="dark"] .orbit-editorial[data-project="career"] { --card-glow: #98a5f0; }
+:root[data-theme="dark"] .orbit-editorial[data-project="care"] { --card-glow: #6acbd0; }
+:root[data-theme="dark"] .orbit-editorial[data-project="datum"] { --card-glow: #e6b66f; }
+@media(prefers-reduced-motion:reduce) {
+  .orbit-card.orbit-editorial::after,
+  .orbit-card.orbit-editorial::before { transition: none; }
+  .orbit-card.orbit-editorial::before { opacity: 0 !important; animation: none; }
+}
+
+/* Override the original hover selector as well; never zoom the image. */
+.orbit-card.orbit-editorial .editorial-image img,
+.orbit-card.orbit-editorial:hover .editorial-image img,
+.orbit-card.orbit-editorial:focus-visible .editorial-image img {
+  transform: none;
+  transition: none;
+}

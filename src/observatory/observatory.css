@@ -1,0 +1,27 @@
+.observatory { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.observatory canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* A reserved band gives small screens room for actual spheres and clouds. */
+
+
+.observatory-dev { position: fixed; top: 14px; right: 14px; z-index: 50; color: #30303a; font: 12px/1.5 "DM Sans", sans-serif; }
+.observatory-toggle, .observatory-reset { cursor: pointer; border: 1px solid #dcd9e5; border-radius: 8px; background: #fff; padding: 9px 13px; box-shadow: 0 3px 15px #2620390a; }
+.observatory-toggle { display: block; margin-left: auto; }
+.observatory-controls { margin-top: 8px; width: min(320px, calc(100vw - 28px)); max-height: calc(100dvh - 76px); overflow-y: auto; padding: 18px; border: 1px solid #dfdce7; border-radius: 12px; background: #fffffff5; box-shadow: 0 12px 50px #30274018; }
+.observatory-panel-heading { display: flex; flex-direction: column; gap: 2px; }
+.observatory-panel-heading strong { font-size: 16px; font-weight: 500; }
+.observatory-panel-heading span, .observatory-panel-note { color: #6f697b; }
+.observatory-stats { font: 10px/1.6 "IBM Plex Mono", monospace; background: #f4f2f8; padding: 9px; border-radius: 5px; margin: 12px 0; }
+.observatory-controls details { border-top: 1px solid #e9e6ee; padding: 10px 0; }
+.observatory-controls summary { cursor: pointer; font-weight: 500; padding: 3px 0; }
+.observatory-control { display: block; margin: 12px 0; }
+.observatory-control > span { display: flex; justify-content: space-between; gap: 8px; }
+.observatory-control output { font-variant-numeric: tabular-nums; color: #706281; }
+.observatory-control input { display: block; width: 100%; margin-top: 7px; accent-color: #9377ad; cursor: pointer; }
+.observatory-controls fieldset { margin: 10px 0; padding: 5px 10px; border: 1px solid #e9e6ee; }
+.observatory-controls legend { padding: 0 5px; }
+.observatory-palette { display: flex; gap: 10px; margin: 14px 0; }
+.observatory-palette label { display: flex; flex-direction: column; gap: 5px; font-size: 10px; }
+.observatory-palette input { width: 48px; height: 28px; cursor: pointer; }
+.observatory-reset { width: 100%; margin: 8px 0; }
+.observatory-panel-note { font-size: 11px; margin: 7px 0 0; }
+.observatory-dev :focus-visible { outline: 2px solid #8d6ea9; outline-offset: 3px; }

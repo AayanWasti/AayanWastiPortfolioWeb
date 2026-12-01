@@ -1,0 +1,9 @@
+// Download the exact original public portfolio assets and Markdown. No credentials needed.
+import {mkdir,writeFile,stat} from 'node:fs/promises';
+import {dirname,resolve} from 'node:path';
+const base='https://raw.githubusercontent.com/AayanWasti/AayanWastiPortfolioWeb/6adc713fa73ef1448fd030327a00412882044c62';
+const images=['career-ops/cover.png','carenest/analytics.png','carenest/hardware.png','carenest/history.png','carenest/home.png','datumguard/dashboard.png','datumguard/lineage.png','datumguard/model-registry.png','healthbot/conversation-2025.png','healthbot/dashboard-2025.png','placdai/editor.png','placdai/original-room.png','placdai/redesigned-room.png'];
+const entries=[...images.map(p=>[`public/projects/${p}`,`public/projects/${p}`]),...['placdai','healthbot','career-ops','carenest','datumguard'].map(p=>[`src/content/projects/${p}.md`,`public/case-studies/${p}.md`])];
+let failed=0,downloaded=0;
+await Promise.all(entries.map(async([remote,local])=>{const target=resolve(local);try{if((await stat(target).catch(()=>null))?.size>0)return;const r=await fetch(`${base}/${remote}`,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(`HTTP ${r.status}`);const data=Buffer.from(await r.arrayBuffer());if(local.endsWith('.png')&&!data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('not PNG');if(local.endsWith('.md')&&!data.toString().startsWith('---'))throw Error('not Markdown');await mkdir(dirname(target),{recursive:true});await writeFile(target,data);downloaded++;}catch(e){failed++;console.warn(`Could not import ${remote}: ${e.message}`)}}));
+console.log(`Portfolio import: ${downloaded} downloaded, ${entries.length-downloaded-failed} already present, ${failed} unavailable.`);if(failed)console.warn('Retry with npm run import-assets. The website also tries original GitHub URLs as a fallback.');
