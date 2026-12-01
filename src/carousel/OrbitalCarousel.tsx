@@ -1,10 +1,25 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { projects } from "./projects";
 import ProjectCard from "./ProjectCard";
 import CarouselControls from "./CarouselControls";
 import { pose, spring, mod, tuning, TUNE, accent } from "./motion";
 import "./carousel.css";
+import MobileCarousel from "./MobileCarousel";
+
+const MOBILE_QUERY = "(max-width: 760px), (pointer: coarse) and (max-width: 950px) and (max-height: 520px)";
+function subscribeMobile(callback: () => void) {
+  const query = window.matchMedia(MOBILE_QUERY);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+function isMobile() { return window.matchMedia(MOBILE_QUERY).matches; }
+
 export default function OrbitalCarousel() {
+  const mobile = useSyncExternalStore(subscribeMobile, isMobile, () => false);
+  return mobile ? <MobileCarousel /> : <DesktopOrbitalCarousel />;
+}
+
+function DesktopOrbitalCarousel() {
   const ref = useRef<HTMLDivElement>(null);
   const go = useRef<(by: number) => void>(() => {});
   const select = useRef<(i: number) => void>(() => {});
